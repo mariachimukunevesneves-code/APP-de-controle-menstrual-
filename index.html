@@ -1,0 +1,784 @@
+DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-w<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CICLO.RETRO // Controle Menstrual</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-outer: #16131c;
+      --shell: #2b2438;
+      --shell-light: #3d334f;
+      --shell-dark: #1b1624;
+      --screen-bg: #f6e7d8;
+      --screen-card: #fff7ee;
+      --ink: #241726;
+      --ink-muted: #6e546c;
+      --rose: #ff4d79;
+      --rose-dark: #c92a54;
+      --mint: #2ec4b6;
+      --amber: #ff9f1c;
+      --lavender: #9b5de5;
+      --border: 3px solid #241726;
+      --shadow: 4px 4px 0px #241726;
+      --shadow-sm: 2px 2px 0px #241726;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(255, 77, 121, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(46, 196, 182, 0.14), transparent 45%),
+        var(--bg-outer);
+      font-family: 'VT323', monospace;
+      color: var(--ink);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 410px;
+      background: var(--shell);
+      border: var(--border);
+      border-radius: 26px;
+      padding: 14px;
+      box-shadow:
+        0 14px 0 var(--shell-dark),
+        0 22px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .top-bezel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 8px 10px;
+      color: #e9d8f0;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+    }
+
+    .led-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .led {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--rose);
+      box-shadow: 0 0 8px var(--rose);
+      border: 1.5px solid #140d16;
+    }
+
+    .speaker {
+      width: 48px;
+      height: 6px;
+      border-radius: 99px;
+      background: var(--shell-dark);
+      border: 1px solid var(--shell-light);
+    }
+
+    .screen {
+      position: relative;
+      background: var(--screen-bg);
+      border: var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      min-height: 610px;
+      max-height: 78dvh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: inset 0 0 0 2px #e6ccb5;
+    }
+
+    /* Scanlines sutis */
+    .screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(36, 23, 38, 0.035) 0px,
+        rgba(36, 23, 38, 0.035) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      z-index: 20;
+    }
+
+    .header {
+      background: var(--rose);
+      color: #fff;
+      padding: 12px 14px;
+      border-bottom: var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.72rem;
+      line-height: 1.35;
+      text-shadow: 2px 2px 0 var(--rose-dark);
+    }
+
+    .badge-cycle {
+      background: #fff7ee;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      padding: 4px 8px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--screen-card);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      padding: 12px;
+    }
+
+    .card-title {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.62rem;
+      color: var(--ink);
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .hero-status {
+      text-align: center;
+      padding: 6px 4px;
+    }
+
+    .hero-big {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.95rem;
+      color: var(--rose-dark);
+      margin: 6px 0;
+      line-height: 1.45;
+    }
+
+    .hero-sub {
+      font-size: 1.2rem;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--screen-card);
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow-sm);
+      padding: 8px 10px;
+    }
+
+    .stat-label {
+      font-size: 1rem;
+      color: var(--ink-muted);
+      display: block;
+    }
+
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: bold;
+      color: var(--ink);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      border: 2px solid var(--ink);
+      background: #f3dfd0;
+      color: var(--ink);
+      padding: 5px 10px;
+      font-family: 'VT323', monospace;
+      font-size: 1.15rem;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+      transition: transform 0.06s steps(2);
+    }
+
+    .chip:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    .chip.selected {
+      background: var(--mint);
+      color: #102422;
+      font-weight: bold;
+    }
+
+    .chip.selected-rose {
+      background: var(--rose);
+      color: #fff;
+      font-weight: bold;
+    }
+
+    label {
+      display: block;
+      font-size: 1.15rem;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+
+    input[type="date"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      font-family: 'VT323', monospace;
+      font-size: 1.2rem;
+      padding: 7px 9px;
+      background: #fff;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      box-shadow: inset 2px 2px 0 rgba(36, 23, 38, 0.12);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 62px;
+    }
+
+    .field-row {
+      margin-bottom: 10px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 9px 12px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.62rem;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: transform 0.06s steps(2);
+    }
+
+    .btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: var(--rose);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: var(--mint);
+      color: #102422;
+    }
+
+    .btn-danger {
+      background: #ffd6de;
+      color: var(--rose-dark);
+      font-size: 0.55rem;
+      padding: 6px 8px;
+      width: auto;
+    }
+
+    /* Calendário retro */
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .cal-month {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.62rem;
+    }
+
+    .cal-nav-btn {
+      border: 2px solid var(--ink);
+      background: #f3dfd0;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.6rem;
+      padding: 5px 8px;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      text-align: center;
+    }
+
+    .cal-dow {
+      font-size: 1rem;
+      color: var(--ink-muted);
+      padding: 2px 0;
+    }
+
+    .cal-day {
+      border: 2px solid transparent;
+      padding: 6px 2px;
+      font-size: 1.15rem;
+      background: #fff;
+      border-color: #dec4ae;
+      position: relative;
+    }
+
+    .cal-day.empty {
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .cal-day.today {
+      outline: 2px solid var(--ink);
+      font-weight: bold;
+    }
+
+    .cal-day.period {
+      background: var(--rose);
+      color: #fff;
+      border-color: var(--ink);
+      font-weight: bold;
+    }
+
+    .cal-day.predicted {
+      background: #ffc2d1;
+      border-style: dashed;
+      border-color: var(--rose-dark);
+    }
+
+    .cal-day.fertile {
+      background: #b8f2e6;
+      border-color: #1f8a70;
+    }
+
+    .cal-day.ovulation {
+      background: var(--amber);
+      color: var(--ink);
+      border-color: var(--ink);
+      font-weight: bold;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: 1rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch {
+      width: 13px;
+      height: 13px;
+      border: 2px solid var(--ink);
+      display: inline-block;
+    }
+
+    .log-item {
+      border: 2px solid var(--ink);
+      background: #fff;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .log-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .log-date {
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    .log-tags {
+      font-size: 1.05rem;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 86px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: #fff;
+      border: 2px solid #fff;
+      padding: 7px 14px;
+      font-size: 1.15rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      z-index: 50;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Navegação inferior */
+    .nav-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: var(--border);
+      background: #ead2be;
+    }
+
+    .nav-btn {
+      border: none;
+      border-right: 2px solid var(--ink);
+      background: transparent;
+      padding: 8px 4px;
+      font-family: 'VT323', monospace;
+      font-size: 1.1rem;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-btn:last-child {
+      border-right: none;
+    }
+
+    .nav-btn.active {
+      background: var(--lavender);
+      color: #fff;
+      font-weight: bold;
+    }
+
+    .nav-icon {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.65rem;
+    }
+
+    .bottom-grip {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding-top: 12px;
+    }
+
+    .grip-slot {
+      width: 28px;
+      height: 5px;
+      border-radius: 99px;
+      background: var(--shell-dark);
+      border: 1px solid var(--shell-light);
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <div class="top-bezel">
+      <div class="led-group">
+        <span class="led"></span>
+        <span>8-BIT CYCLE OS</span>
+      </div>
+      <div class="speaker"></div>
+    </div>
+
+    <div class="screen">
+      <header class="header">
+        <div class="brand">CICLO.RETRO</div>
+        <div class="badge-cycle" id="headerBadge">DIA --</div>
+      </header>
+
+      <main class="content">
+        <!-- ABA 1: HOJE -->
+        <section class="view active" id="view-today">
+          <div class="card hero-status">
+            <div class="hero-sub" id="todayDateLabel">--</div>
+            <div class="hero-big" id="heroHeadline">SEM REGISTOS AINDA</div>
+            <p class="hero-sub" id="heroSubtext">Regista o início do último fluxo para calcular previsões.</p>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span class="stat-label">PRÓXIMA MENST.</span>
+              <span class="stat-val" id="nextPeriodVal">--</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">JANELA FÉRTIL</span>
+              <span class="stat-val" id="fertileVal">--</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">CHECK-IN RÁPIDO DE HOJE</h2>
+            <div class="field-row">
+              <label>Fluxo</label>
+              <div class="pill-row" id="flowChips">
+                <button type="button" class="chip" data-flow="Nenhum">Nenhum</button>
+                <button type="button" class="chip" data-flow="Leve">Leve</button>
+                <button type="button" class="chip" data-flow="Moderado">Moderado</button>
+                <button type="button" class="chip" data-flow="Intenso">Intenso</button>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label>Sintomas & Humor</label>
+              <div class="pill-row" id="symptomChips">
+                <button type="button" class="chip" data-sym="Cólicas">Cólicas</button>
+                <button type="button" class="chip" data-sym="Inchaço">Inchaço</button>
+                <button type="button" class="chip" data-sym="Cansaço">Cansaço</button>
+                <button type="button" class="chip" data-sym="Dor de cabeça">Dor cabeça</button>
+                <button type="button" class="chip" data-sym="Sensível">Sensível</button>
+                <button type="button" class="chip" data-sym="Energia alta">Energia alta</button>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <label for="todayNote">Nota curta</label>
+              <textarea id="todayNote" placeholder="Ex.: dormir cedo, chá quente..."></textarea>
+            </div>
+
+            <button type="button" class="btn btn-primary" id="saveTodayBtn">GUARDAR HOJE</button>
+          </div>
+        </section>
+
+        <!-- ABA 2: CALENDÁRIO -->
+        <section class="view" id="view-calendar">
+          <div class="card">
+            <div class="cal-header">
+              <button type="button" class="cal-nav-btn" id="prevMonthBtn">&lt;</button>
+              <div class="cal-month" id="calMonthLabel">MÊS ANO</div>
+              <button type="button" class="cal-nav-btn" id="nextMonthBtn">&gt;</button>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+            <div class="legend">
+              <span class="legend-item"><i class="swatch" style="background:var(--rose)"></i>Fluxo</span>
+              <span class="legend-item"><i class="swatch" style="background:#ffc2d1;border-style:dashed"></i>Previsto</span>
+              <span class="legend-item"><i class="swatch" style="background:#b8f2e6"></i>Fértil</span>
+              <span class="legend-item"><i class="swatch" style="background:var(--amber)"></i>Ovulação</span>
+            </div>
+          </div>
+
+          <div class="card" id="selectedDayCard">
+            <h2 class="card-title">DETALHES DO DIA</h2>
+            <p class="hero-sub" id="selectedDayInfo">Toca num dia do calendário para ver registos.</p>
+          </div>
+        </section>
+
+        <!-- ABA 3: HISTÓRICO -->
+        <section class="view" id="view-history">
+          <div class="card">
+            <h2 class="card-title">HISTÓRICO DE REGISTOS</h2>
+            <div id="historyList"></div>
+          </div>
+        </section>
+
+        <!-- ABA 4: AJUSTES -->
+        <section class="view" id="view-settings">
+          <div class="card">
+            <h2 class="card-title">PARÂMETROS DO CICLO</h2>
+            <div class="field-row">
+              <label for="lastPeriodInput">Última menstruação (início)</label>
+              <input type="date" id="lastPeriodInput" />
+            </div>
+            <div class="grid-2 field-row">
+              <div>
+                <label for="cycleLenInput">Duração ciclo (dias)</label>
+                <input type="number" id="cycleLenInput" min="20" max="45" />
+              </div>
+              <div>
+                <label for="periodLenInput">Duração fluxo (dias)</label>
+                <input type="number" id="periodLenInput" min="1" max="12" />
+              </div>
+            </div>
+            <button type="button" class="btn btn-secondary" id="saveSettingsBtn">APLICAR AJUSTES</button>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">DADOS LOCAIS</h2>
+            <p class="hero-sub" style="margin-bottom:10px;">Tudo fica salvo apenas neste dispositivo.</p>
+            <button type="button" class="btn btn-danger" id="resetDataBtn">APAGAR TODOS OS DADOS</button>
+          </div>
+        </section>
+      </main>
+
+      <nav class="nav-bar" aria-label="Navegação principal">
+        <button type="button" class="nav-btn active" data-target="view-today">
+          <span class="nav-icon">[01]</span>
+          <span>HOJE</span>
+        </button>
+        <button type="button" class="nav-btn" data-target="view-calendar">
+          <span class="nav-icon">[02]</span>
+          <span>CALEND.</span>
+        </button>
+        <button type="button" class="nav-btn" data-target="view-history">
+          <span class="nav-icon">[03]</span>
+          <span>DIÁRIO</span>
+        </button>
+        <button type="button" class="nav-btn" data-target="view-settings">
+          <span class="nav-icon">[04]</span>
+          <span>AJUSTES</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="bottom-grip">
+      <span class="grip-slot"></span>
+      <span class="grip-slot"></span>
+      <span class="grip-slot"></span>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">GUARDADO!</div>
+
+  <script>
+    const STORAGE_KEY = "ciclo_retro_v1_data";
+
+    function toISODate(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseISODate(iso) {
+      const [y, m, d] = iso.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function diffDays(a, b) {
+      const msPerDay = 86400000;
+      const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+      const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+      return Math.round((utcB - utcA) / msPerDay);
+    }
+
+    function addDays(dateObj, days) {
+      const copy = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      copy.setDate(copy.getDate() + days);
+      return copy;
+    }
+
+    function formatShort(dateObj) {
+      return dateObj.toLocaleDateString("pt-PT", { day: "2-digit", month: "short" });
+    }
+
+    const todayDate = new Date();
+    const todayISO = toISODate(todayDate);
+
+    const defaultState = {
+      settings: {
+        lastPeriodStart: toISODate(addDays(todayDate, -10)),
+        cycleLength: 28,
+        periodLength: 5
+      },
+      logs: {}
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          settings: { ...defaultState.settings, ...(parsed.settings || {}) },
+          logs: parsed.logs || {}
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    let state = loadState();
+    let calCursor = new Date(todayDate.getFullYear(), todayDate.getMonth(), 1);
+    let draftFlow = "Nenhum";
+    let draftSymptoms = new Set();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.aidth, initial-scale=1">
+  <title>Snake</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <script src="render.js"></script><!-- defines canvas, ctx, draw() -->
+  <script src="input.js"></script><!-- attaches keyboard + touch listeners -->
+  <script src="game.js"></script> <!-- state, loop, boot -->
+
+</body>
+</html>
